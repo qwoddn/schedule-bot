@@ -33,22 +33,35 @@ background: var(--card);
 border-radius: 14px;
 padding: 4px;
 margin-bottom: 16px;
+gap: 4px;
 }
 .tabs button {
 flex: 1;
-padding: 12px;
+padding: 10px 6px;
 border: none;
 border-radius: 10px;
 background: transparent;
 color: var(--muted);
-font-size: 1rem;
+font-size: 0.92rem;
 font-weight: 600;
 cursor: pointer;
 transition: 0.2s;
+white-space: nowrap;
 }
 .tabs button.active {
 background: var(--accent);
 color: #fff;
+}
+
+.day-header {
+font-size: 1.1rem;
+font-weight: 700;
+color: var(--accent);
+margin: 20px 0 8px 4px;
+}
+.day-header:first-child { margin-top: 4px; }
+.day-header.today {
+color: var(--good);
 }
 
 .lesson {
@@ -83,6 +96,14 @@ flex-shrink: 0;
 .time { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
 .empty {
 text-align: center;
+padding: 20px 16px;
+color: var(--muted);
+font-size: 1rem;
+background: var(--card);
+border-radius: 14px;
+}
+.empty-main {
+text-align: center;
 padding: 48px 16px;
 color: var(--muted);
 font-size: 1.1rem;
@@ -96,6 +117,13 @@ border-radius: 20px;
 font-weight: 700;
 margin-left: 6px;
 }
+.note {
+text-align: center;
+color: var(--muted);
+font-size: 0.85rem;
+margin-top: 24px;
+padding-bottom: 16px;
+}
 </style>
 </head>
 <body>
@@ -106,9 +134,12 @@ margin-left: 6px;
 <div class="tabs">
 <button id="btn-today" class="active" onclick="showDay(0)">Сегодня</button>
 <button id="btn-tomorrow" onclick="showDay(1)">Завтра</button>
+<button id="btn-week" onclick="showWeek()">Вся неделя</button>
 </div>
 
 <div id="list"></div>
+
+<footer class="note">*изменения расписания и звонков не указаны</footer>
 
 <script>
 // ═══════════════════════════════════════════════════════
@@ -166,17 +197,33 @@ const SCHEDULE = {
 };
 
 const DAY_KEYS = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+const WEEK_ORDER = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"];
 const DAY_NAMES = {
 "пн": "Понедельник", "вт": "Вторник", "ср": "Среда",
 "чт": "Четверг", "пт": "Пятница", "сб": "Суббота", "вс": "Воскресенье"
 };
 
-let currentOffset = 0; // 0 = сегодня, 1 = завтра
+function setActiveTab(id) {
+["btn-today", "btn-tomorrow", "btn-week"].forEach(btn => {
+document.getElementById(btn).classList.toggle("active", btn === id);
+});
+}
+
+function renderLesson(lesson, isNow = false) {
+const [num, subj, time] = lesson;
+return `
+<div class="lesson ${isNow ? "current" : ""}">
+<div class="num">${num}</div>
+<div class="info">
+<div class="subj">${subj}${isNow ? '<span class="now-badge">СЕЙЧАС</span>' : ""}</div>
+<div class="time">${time || ""}</div>
+</div>
+</div>
+`;
+}
 
 function showDay(offset) {
-currentOffset = offset;
-document.getElementById("btn-today").classList.toggle("active", offset === 0);
-document.getElementById("btn-tomorrow").classList.toggle("active", offset === 1);
+setActiveTab(offset === 0 ? "btn-today" : "btn-tomorrow");
 
 const date = new Date();
 date.setDate(date.getDate() + offset);
@@ -191,18 +238,16 @@ const lessons = SCHEDULE[key] || [];
 const container = document.getElementById("list");
 
 if (lessons.length === 0) {
-container.innerHTML = `<div class="empty">🎉 Выходной — уроков нет!</div>`;
+container.innerHTML = `<div class="empty-main">🎉 Выходной — уроков нет!</div>`;
 return;
 }
 
-// Проверяем, идёт ли сейчас какой-то урок (только для "Сегодня")
 const now = new Date();
 const nowMins = now.getHours() * 60 + now.getMinutes();
 
 container.innerHTML = lessons.map(lesson => {
-const [num, subj, time] = lesson;
 let isNow = false;
-
+const time = lesson[2];
 if (offset === 0 && time) {
 const parts = time.replace("–", "-").split("-");
 if (parts.length === 2) {
@@ -213,17 +258,32 @@ const end = h2 * 60 + m2;
 if (nowMins >= start && nowMins <= end) isNow = true;
 }
 }
-
-return `
-<div class="lesson ${isNow ? "current" : ""}">
-<div class="num">${num}</div>
-<div class="info">
-<div class="subj">${subj}${isNow ? '<span class="now-badge">СЕЙЧАС</span>' : ""}</div>
-<div class="time">${time || ""}</div>
-</div>
-</div>
-`;
+return renderLesson(lesson, isNow);
 }).join("");
+}
+
+function showWeek() {
+setActiveTab("btn-week");
+document.getElementById("date-title").textContent = "Расписание на всю неделю";
+
+const todayKey = DAY_KEYS[new Date().getDay()];
+const container = document.getElementById("list");
+let html = "";
+
+WEEK_ORDER.forEach(key => {
+const isToday = key === todayKey;
+const headerText = DAY_NAMES[key] + (isToday ? " • Сегодня" : "");
+html += `<div class="day-header ${isToday ? "today" : ""}">${headerText}</div>`;
+
+const lessons = SCHEDULE[key] || [];
+if (lessons.length === 0) {
+html += `<div class="empty">🎉 Выходной</div>`;
+} else {
+html += lessons.map(lesson => renderLesson(lesson, false)).join("");
+}
+});
+
+container.innerHTML = html;
 }
 
 showDay(0);
