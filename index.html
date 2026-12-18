@@ -150,9 +150,6 @@ padding-bottom: 16px;
 <footer class="note">*изменения расписания и звонков не указаны</footer>
 
 <script>
-// Чтобы выключить демо-режим и вернуть реальное время, замени "ОБЗР" на null
-const DEMO_CURRENT = "ОБЗР";
-
 // ═══════════════════════════════════════════════════════
 // РАСПИСАНИЕ — МЕНЯЙ ТОЛЬКО ЗДЕСЬ
 // Ключи: пн, вт, ср, чт, пт, сб, вс
@@ -214,10 +211,32 @@ const DAY_NAMES = {
 "чт": "Четверг", "пт": "Пятница", "сб": "Суббота", "вс": "Воскресенье"
 };
 
+let currentView = "day";
+let currentOffset = 0;
+
 function setActiveTab(id) {
 ["btn-today", "btn-tomorrow", "btn-week"].forEach(btn => {
 document.getElementById(btn).classList.toggle("active", btn === id);
 });
+}
+
+// Проверяет, идёт ли сейчас урок (по времени)
+function isLessonNow(timeStr, offset) {
+if (offset !== 0 || !timeStr) return false;
+
+const now = new Date();
+const nowMins = now.getHours() * 60 + now.getMinutes();
+
+const parts = timeStr.replace(/[–—]/g, "-").split("-");
+if (parts.length !== 2) return false;
+
+const [h1, m1] = parts[0].trim().split(":").map(Number);
+const [h2, m2] = parts[1].trim().split(":").map(Number);
+if (isNaN(h1) || isNaN(h2)) return false;
+
+const start = h1 * 60 + m1;
+const end = h2 * 60 + m2;
+return nowMins >= start && nowMins <= end;
 }
 
 function renderLesson(lesson, isNow = false) {
@@ -234,6 +253,8 @@ return `
 }
 
 function showDay(offset) {
+currentView = "day";
+currentOffset = offset;
 setActiveTab(offset === 0 ? "btn-today" : "btn-tomorrow");
 
 const date = new Date();
@@ -253,31 +274,14 @@ container.innerHTML = `<div class="empty-main">🎉 Выходной — уро�
 return;
 }
 
-const now = new Date();
-const nowMins = now.getHours() * 60 + now.getMinutes();
-
 container.innerHTML = lessons.map(lesson => {
-let isNow = false;
-const subj = lesson[1];
-const time = lesson[2];
-
-if (DEMO_CURRENT && subj.includes(DEMO_CURRENT)) {
-isNow = true;
-} else if (!DEMO_CURRENT && offset === 0 && time) {
-const parts = time.replace("–", "-").split("-");
-if (parts.length === 2) {
-const [h1, m1] = parts[0].trim().split(":").map(Number);
-const [h2, m2] = parts[1].trim().split(":").map(Number);
-const start = h1 * 60 + m1;
-const end = h2 * 60 + m2;
-if (nowMins >= start && nowMins <= end) isNow = true;
-}
-}
+const isNow = isLessonNow(lesson[2], offset);
 return renderLesson(lesson, isNow);
 }).join("");
 }
 
 function showWeek() {
+currentView = "week";
 setActiveTab("btn-week");
 document.getElementById("date-title").textContent = "Расписание на всю неделю";
 
@@ -295,7 +299,7 @@ if (lessons.length === 0) {
 html += `<div class="empty">🎉 Выходной</div>`;
 } else {
 html += lessons.map(lesson => {
-const isNow = DEMO_CURRENT ? lesson[1].includes(DEMO_CURRENT) : false;
+const isNow = isToday && isLessonNow(lesson[2], 0);
 return renderLesson(lesson, isNow);
 }).join("");
 }
@@ -303,6 +307,12 @@ return renderLesson(lesson, isNow);
 
 container.innerHTML = html;
 }
+
+// Автообновление каждые 30 секунд, чтобы подсветка сама менялась
+setInterval(() => {
+if (currentView === "day") showDay(currentOffset);
+else showWeek();
+}, 30000);
 
 showDay(0);
 </script>
