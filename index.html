@@ -13,6 +13,7 @@
 --text: #f0f0ff;
 --muted: #9a9ab8;
 --good: #2ecc71;
+--current: #ef4444;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -25,6 +26,12 @@ max-width: 600px;
 margin: 0 auto;
 }
 h1 { font-size: 1.5rem; text-align: center; margin-bottom: 4px; }
+.updated-note {
+text-align: center;
+color: var(--muted);
+font-size: 0.75rem;
+margin-bottom: 8px;
+}
 #date-title { text-align: center; color: var(--muted); margin-bottom: 16px; font-size: 0.95rem; }
 
 .tabs {
@@ -75,8 +82,8 @@ gap: 14px;
 border-left: 4px solid var(--accent);
 }
 .lesson.current {
-border-left-color: var(--good);
-box-shadow: 0 0 0 1px var(--good) inset;
+border-left-color: var(--current);
+box-shadow: 0 0 0 1px var(--current) inset;
 }
 .num {
 width: 32px;
@@ -90,7 +97,7 @@ justify-content: center;
 font-weight: 700;
 flex-shrink: 0;
 }
-.lesson.current .num { background: var(--good); }
+.lesson.current .num { background: var(--current); }
 .info { flex: 1; }
 .subj { font-size: 1.05rem; font-weight: 600; }
 .time { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
@@ -110,8 +117,8 @@ font-size: 1.1rem;
 }
 .now-badge {
 font-size: 0.75rem;
-background: var(--good);
-color: #000;
+background: var(--current);
+color: #fff;
 padding: 2px 8px;
 border-radius: 20px;
 font-weight: 700;
@@ -129,6 +136,7 @@ padding-bottom: 16px;
 <body>
 
 <h1>📅 Расписание</h1>
+<div class="updated-note">информация актуальна на 18.12.2026 21:30 МСК</div>
 <div id="date-title"></div>
 
 <div class="tabs">
@@ -142,6 +150,9 @@ padding-bottom: 16px;
 <footer class="note">*изменения расписания и звонков не указаны</footer>
 
 <script>
+// Чтобы выключить демо-режим и вернуть реальное время, замени "ОБЗР" на null
+const DEMO_CURRENT = "ОБЗР";
+
 // ═══════════════════════════════════════════════════════
 // РАСПИСАНИЕ — МЕНЯЙ ТОЛЬКО ЗДЕСЬ
 // Ключи: пн, вт, ср, чт, пт, сб, вс
@@ -155,16 +166,16 @@ const SCHEDULE = {
 [5, "Литература (каб. 19)", "11:20–12:00"],
 [6, "Алгебра (каб. 33)", "12:10–12:50"],
 [7, "Обществознание (каб. 20)", "13:00–13:40"],
-[8, "Ин. язык (35/30)", "13:45–14:25"]
+[8, "Ин. язык (каб. 35/30)", "13:45–14:25"]
 ],
 "вт": [
-[1, "Ин. язык (30) / Информатика (21)", "8:00–8:40"],
-[2, "Вероятность и статистика (33)", "8:50–9:30"],
-[3, "География (15)", "9:40–10:20"],
-[4, "Ин. язык / Информатика", "10:30–11:10"],
-[5, "Обществознание (20)", "11:20–12:00"],
-[6, "Физкультура", "12:10–12:50"],
-[7, "Физика", "13:00–13:40"]
+[2, "Вероятность и статистика (каб. 33)", "8:50–9:30"],
+[3, "Ин.язык (каб 30)/Информатика (каб 21)", "9:40–10:20"],
+[4, "География (каб. 15)", "10:30–11:10"],
+[5, "Ин.язык (каб 30)/Информатика (каб 21)", "11:20–12:00"],
+[6, "Обществознание (каб. 20)", "12:10–12:50"],
+[7, "Физкультура", "13:00–13:40"],
+[8, "Физика", "13:45–14:25"]
 ],
 "ср": [
 [4, "Биология (каб. 17)", "10:30–11:10"],
@@ -188,7 +199,7 @@ const SCHEDULE = {
 [4, "ОБЗР (каб. 28)", "10:30–11:10"],
 [5, "Химия (каб. 17)", "11:20–12:00"],
 [6, "Русский язык (каб. 19)", "12:10–12:50"],
-[7, "Ин. язык (35/30)", "13:00–13:40"],
+[7, "Ин. язык (каб 30/35)", "13:00–13:40"],
 [8, "Биология (каб. 17)", "13:45–14:25"],
 [9, "Алгебра (каб. 33)", "14:30–15:10"]
 ],
@@ -247,8 +258,12 @@ const nowMins = now.getHours() * 60 + now.getMinutes();
 
 container.innerHTML = lessons.map(lesson => {
 let isNow = false;
+const subj = lesson[1];
 const time = lesson[2];
-if (offset === 0 && time) {
+
+if (DEMO_CURRENT && subj.includes(DEMO_CURRENT)) {
+isNow = true;
+} else if (!DEMO_CURRENT && offset === 0 && time) {
 const parts = time.replace("–", "-").split("-");
 if (parts.length === 2) {
 const [h1, m1] = parts[0].trim().split(":").map(Number);
@@ -279,7 +294,10 @@ const lessons = SCHEDULE[key] || [];
 if (lessons.length === 0) {
 html += `<div class="empty">🎉 Выходной</div>`;
 } else {
-html += lessons.map(lesson => renderLesson(lesson, false)).join("");
+html += lessons.map(lesson => {
+const isNow = DEMO_CURRENT ? lesson[1].includes(DEMO_CURRENT) : false;
+return renderLesson(lesson, isNow);
+}).join("");
 }
 });
 
