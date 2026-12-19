@@ -3,16 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#1a1a2e">
+<meta name="theme-color" content="#ffffff">
 <title>Расписание</title>
 <style>
 :root {
---bg: #12121f;
---card: #1e1e32;
---accent: #5b5bf5;
---text: #f0f0ff;
---muted: #9a9ab8;
---good: #2ecc71;
+--bg: #ffffff;
+--card: #f3f9ff;
+--border: #d6ecff;
+--accent: #a2d2ff;
+--accent-strong: #7bbef5;
+--text: #16324f;
+--muted: #6c8096;
+--good: #16a34a;
 --current: #ef4444;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -24,7 +26,9 @@ min-height: 100vh;
 padding: 16px;
 max-width: 600px;
 margin: 0 auto;
+position: relative;
 }
+
 h1 { font-size: 1.5rem; text-align: center; margin-bottom: 4px; }
 .updated-note {
 text-align: center;
@@ -36,11 +40,12 @@ margin-bottom: 8px;
 
 .tabs {
 display: flex;
-background: var(--card);
+background: #eaf5ff;
 border-radius: 14px;
 padding: 4px;
 margin-bottom: 16px;
 gap: 4px;
+border: 1px solid var(--border);
 }
 .tabs button {
 flex: 1;
@@ -57,19 +62,17 @@ white-space: nowrap;
 }
 .tabs button.active {
 background: var(--accent);
-color: #fff;
+color: #0d2b45;
 }
 
 .day-header {
 font-size: 1.1rem;
 font-weight: 700;
-color: var(--accent);
+color: var(--accent-strong);
 margin: 20px 0 8px 4px;
 }
 .day-header:first-child { margin-top: 4px; }
-.day-header.today {
-color: var(--good);
-}
+.day-header.today { color: var(--good); }
 
 .lesson {
 background: var(--card);
@@ -79,25 +82,28 @@ margin-bottom: 10px;
 display: flex;
 align-items: center;
 gap: 14px;
-border-left: 4px solid var(--accent);
+border: 1px solid var(--border);
+border-left: 4px solid var(--accent-strong);
 }
 .lesson.current {
 border-left-color: var(--current);
+border-color: var(--current);
 box-shadow: 0 0 0 1px var(--current) inset;
+background: #fff5f5;
 }
 .num {
 width: 32px;
 height: 32px;
 border-radius: 50%;
 background: var(--accent);
-color: #fff;
+color: #0d2b45;
 display: flex;
 align-items: center;
 justify-content: center;
 font-weight: 700;
 flex-shrink: 0;
 }
-.lesson.current .num { background: var(--current); }
+.lesson.current .num { background: var(--current); color: #fff; }
 .info { flex: 1; }
 .subj { font-size: 1.05rem; font-weight: 600; }
 .time { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
@@ -108,6 +114,7 @@ color: var(--muted);
 font-size: 1rem;
 background: var(--card);
 border-radius: 14px;
+border: 1px solid var(--border);
 }
 .empty-main {
 text-align: center;
@@ -124,11 +131,13 @@ border-radius: 20px;
 font-weight: 700;
 margin-left: 6px;
 }
+
 .note {
 text-align: center;
 color: var(--muted);
 font-size: 0.85rem;
 margin-top: 24px;
+line-height: 1.5;
 padding-bottom: 16px;
 }
 </style>
@@ -220,20 +229,15 @@ document.getElementById(btn).classList.toggle("active", btn === id);
 });
 }
 
-// Проверяет, идёт ли сейчас урок (по времени)
 function isLessonNow(timeStr, offset) {
 if (offset !== 0 || !timeStr) return false;
-
 const now = new Date();
 const nowMins = now.getHours() * 60 + now.getMinutes();
-
 const parts = timeStr.replace(/[–—]/g, "-").split("-");
 if (parts.length !== 2) return false;
-
 const [h1, m1] = parts[0].trim().split(":").map(Number);
 const [h2, m2] = parts[1].trim().split(":").map(Number);
 if (isNaN(h1) || isNaN(h2)) return false;
-
 const start = h1 * 60 + m1;
 const end = h2 * 60 + m2;
 return nowMins >= start && nowMins <= end;
@@ -263,8 +267,8 @@ const key = DAY_KEYS[date.getDay()];
 const dayName = DAY_NAMES[key];
 const dateStr = date.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" });
 
-const titlePrefix = offset === 0 ? "Сегодня" : "Завтра";
-document.getElementById("date-title").textContent = `${titlePrefix}: ${dayName}, ${dateStr}`;
+document.getElementById("date-title").textContent =
+`${offset === 0 ? "Сегодня" : "Завтра"}: ${dayName}, ${dateStr}`;
 
 const lessons = SCHEDULE[key] || [];
 const container = document.getElementById("list");
@@ -308,7 +312,6 @@ return renderLesson(lesson, isNow);
 container.innerHTML = html;
 }
 
-// Автообновление каждые 30 секунд, чтобы подсветка сама менялась
 setInterval(() => {
 if (currentView === "day") showDay(currentOffset);
 else showWeek();
