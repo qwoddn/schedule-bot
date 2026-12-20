@@ -3,17 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#f3f6fb">
 <title>Расписание</title>
 <style>
 :root {
---surface: rgba(255, 255, 255, 0.86);
---surface-2: rgba(247, 251, 255, 0.88);
---border: rgba(255, 255, 255, 0.35);
---shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
---shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.2);
+--bg: #f2f6fc;
+--bg-grad: radial-gradient(circle at top right, #e3f0ff 0%, #f2f6fc 55%);
+--surface: #ffffff;
+--surface-2: #f7fbff;
+--border: rgba(125, 175, 230, 0.22);
+--shadow: 0 10px 28px rgba(22, 58, 105, 0.07);
+--shadow-sm: 0 4px 12px rgba(22, 58, 105, 0.05);
 --text: #132842;
---muted: #5d738c;
+--muted: #6d839c;
 --accent: #a2d2ff;
 --accent-strong: #5ca8f5;
 --accent-text: #0c2a47;
@@ -22,143 +24,49 @@
 --good-soft: #e9f9ef;
 --current: #f04444;
 --current-soft: #fff1f1;
---current-border: rgba(240, 68, 68, 0.45);
+--current-border: rgba(240, 68, 68, 0.35);
 --radius-lg: 22px;
 --radius-md: 16px;
+--radius-sm: 12px;
 }
 
 body.dark {
---surface: rgba(16, 19, 26, 0.84);
---surface-2: rgba(22, 27, 36, 0.84);
---border: rgba(255, 255, 255, 0.14);
---shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
---shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.5);
+--bg: #000000;
+--bg-grad: radial-gradient(circle at top right, #101c2e 0%, #000000 60%);
+--surface: #10131a;
+--surface-2: #161b24;
+--border: rgba(255, 255, 255, 0.09);
+--shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+--shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.4);
 --text: #edf4ff;
---muted: #9bb0c7;
+--muted: #8b9bb0;
 --accent: #a2d2ff;
 --accent-strong: #7bbef5;
 --accent-text: #0d2b45;
---accent-soft: rgba(162, 210, 255, 0.14);
+--accent-soft: rgba(162, 210, 255, 0.12);
 --good: #4ade80;
---good-soft: rgba(74, 222, 128, 0.14);
+--good-soft: rgba(74, 222, 128, 0.12);
 --current: #ff5c5c;
---current-soft: rgba(255, 92, 92, 0.18);
---current-border: rgba(255, 92, 92, 0.55);
+--current-soft: rgba(255, 92, 92, 0.12);
+--current-border: rgba(255, 92, 92, 0.45);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-/* ─── СТАРТОВЫЙ ЭКРАН ─── */
-.welcome-screen {
-position: fixed;
-inset: 0;
-z-index: 500;
-background: #0b1220 url("bg.jpg") center 18% / cover no-repeat;
-display: flex;
-flex-direction: column;
-justify-content: space-between;
-align-items: center;
-padding: 28px 20px 44px;
-transition: opacity 0.45s ease, visibility 0.45s ease;
-}
-.welcome-screen.hidden {
-opacity: 0;
-visibility: hidden;
-pointer-events: none;
-}
-.welcome-screen::before {
-content: "";
-position: absolute;
-inset: 0;
-background: linear-gradient(
-180deg,
-rgba(6, 10, 20, 0.35) 0%,
-rgba(6, 10, 20, 0.12) 35%,
-rgba(6, 10, 20, 0.72) 72%,
-rgba(6, 10, 20, 0.96) 100%
-);
-}
-.welcome-top {
-position: relative;
-z-index: 2;
-text-align: center;
-margin-top: 8px;
-}
-.welcome-top h1 {
-font-size: 1.55rem;
-font-weight: 800;
-color: #fff;
-text-shadow: 0 3px 14px rgba(0, 0, 0, 0.65);
-letter-spacing: -0.3px;
-}
-.welcome-top p {
-margin-top: 4px;
-font-size: 0.85rem;
-color: rgba(255, 255, 255, 0.82);
-font-weight: 500;
-text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
-}
-.welcome-bottom {
-position: relative;
-z-index: 2;
-width: 100%;
-max-width: 380px;
-text-align: center;
-}
-.enter-btn {
-width: 100%;
-padding: 16px 24px;
-border: none;
-border-radius: 18px;
-background: var(--accent);
-color: var(--accent-text);
-font-family: inherit;
-font-size: 1.05rem;
-font-weight: 800;
-cursor: pointer;
-box-shadow: 0 10px 28px rgba(92, 168, 245, 0.45), 0 2px 8px rgba(0, 0, 0, 0.35);
-transition: transform 0.15s ease, box-shadow 0.2s ease;
-letter-spacing: 0.2px;
-}
-.enter-btn:active {
-transform: scale(0.97);
-box-shadow: 0 4px 14px rgba(92, 168, 245, 0.35);
-}
-.welcome-hint {
-margin-top: 10px;
-font-size: 0.75rem;
-color: rgba(255, 255, 255, 0.72);
-text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
-}
-
-/* ─── ФОН И ОСНОВНОЕ ПРИЛОЖЕНИЕ ─── */
-body::before {
-content: "";
-position: fixed;
-inset: 0;
-background: linear-gradient(180deg, rgba(8, 15, 28, 0.45), rgba(8, 15, 28, 0.78));
-z-index: -1;
-pointer-events: none;
-}
-body.dark::before {
-background: linear-gradient(180deg, rgba(0, 0, 0, 0.68), rgba(0, 0, 0, 0.9));
-}
-
 body {
 font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
-background: #0b1220 url("bg.jpg") center 25% / cover no-repeat fixed;
+background: var(--bg);
+background-image: var(--bg-grad);
 color: var(--text);
 min-height: 100vh;
 padding: 16px 14px 32px;
 max-width: 580px;
 margin: 0 auto;
+transition: background 0.25s, color 0.25s;
 font-variant-numeric: tabular-nums;
 }
 
-#mainApp {
-display: none;
-}
-
+/* Шапка */
 .app-header {
 display: flex;
 align-items: center;
@@ -177,16 +85,10 @@ display: flex;
 align-items: center;
 justify-content: center;
 font-size: 1.35rem;
-box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+box-shadow: 0 6px 16px rgba(92, 168, 245, 0.28);
 flex-shrink: 0;
 }
-.brand h1 {
-font-size: 1.22rem;
-font-weight: 800;
-letter-spacing: -0.3px;
-color: #fff;
-text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
-}
+.brand h1 { font-size: 1.22rem; font-weight: 800; letter-spacing: -0.3px; line-height: 1.15; }
 .header-actions { display: flex; gap: 8px; }
 .icon-btn {
 width: 42px;
@@ -201,6 +103,8 @@ display: flex;
 align-items: center;
 justify-content: center;
 box-shadow: var(--shadow-sm);
+transition: transform 0.15s, background 0.2s;
+flex-shrink: 0;
 }
 .icon-btn:active { transform: scale(0.92); }
 
@@ -219,6 +123,7 @@ gap: 5px;
 box-shadow: var(--shadow-sm);
 }
 
+/* Живой статус */
 .live-card {
 background: var(--surface);
 border: 1px solid var(--border);
@@ -226,14 +131,17 @@ border-radius: var(--radius-lg);
 padding: 14px 16px;
 margin-bottom: 14px;
 box-shadow: var(--shadow);
-backdrop-filter: blur(10px);
+position: relative;
+overflow: hidden;
+transition: 0.25s;
 }
 .live-card.now { background: var(--current-soft); border-color: var(--current-border); }
-.live-card.done { background: var(--good-soft); border-color: rgba(22, 163, 74, 0.35); }
+.live-card.done { background: var(--good-soft); border-color: rgba(22, 163, 74, 0.3); }
 .live-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-strong); flex-shrink: 0; }
 .live-card.now .live-dot {
 background: var(--current);
+box-shadow: 0 0 0 0 rgba(240, 68, 68, 0.6);
 animation: pulse 1.6s infinite;
 }
 .live-card.done .live-dot { background: var(--good); }
@@ -269,6 +177,7 @@ border-radius: 99px;
 transition: width 0.5s linear;
 }
 
+/* Вкладки */
 .tabs {
 display: grid;
 grid-template-columns: repeat(4, 1fr);
@@ -279,7 +188,6 @@ padding: 5px;
 border-radius: var(--radius-md);
 margin-bottom: 16px;
 box-shadow: var(--shadow-sm);
-backdrop-filter: blur(10px);
 }
 .tabs button {
 border: none;
@@ -291,6 +199,7 @@ font-weight: 700;
 padding: 10px 4px;
 border-radius: 11px;
 cursor: pointer;
+transition: 0.18s;
 white-space: nowrap;
 }
 .tabs button.active {
@@ -305,19 +214,10 @@ align-items: baseline;
 justify-content: space-between;
 margin: 0 4px 10px;
 }
-#section-title {
-font-size: 1rem;
-font-weight: 800;
-color: #fff;
-text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
-}
-#section-date {
-font-size: 0.8rem;
-color: #e3effc;
-font-weight: 600;
-text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
-}
+#section-title { font-size: 1rem; font-weight: 800; letter-spacing: -0.2px; }
+#section-date { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
 
+/* Карточка урока */
 .lesson-card {
 background: var(--surface);
 border: 1px solid var(--border);
@@ -328,11 +228,12 @@ display: flex;
 align-items: center;
 gap: 13px;
 box-shadow: var(--shadow-sm);
-backdrop-filter: blur(10px);
+transition: transform 0.15s, border-color 0.2s, background 0.2s;
 }
 .lesson-card.current {
 background: var(--current-soft);
 border-color: var(--current-border);
+box-shadow: 0 8px 20px rgba(240, 68, 68, 0.14);
 }
 .lesson-num {
 width: 38px;
@@ -347,10 +248,15 @@ font-weight: 800;
 font-size: 0.98rem;
 flex-shrink: 0;
 }
-body.dark .lesson-num { color: var(--accent); }
 .lesson-card.current .lesson-num { background: var(--current); color: #fff; }
 .lesson-main { flex: 1; min-width: 0; }
-.lesson-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 3px; }
+.lesson-top {
+display: flex;
+align-items: center;
+flex-wrap: wrap;
+gap: 6px;
+margin-bottom: 3px;
+}
 .lesson-subject { font-size: 0.98rem; font-weight: 700; line-height: 1.25; }
 .cab-badge {
 font-size: 0.7rem;
@@ -370,6 +276,7 @@ background: var(--current);
 color: #fff;
 padding: 2px 8px;
 border-radius: 999px;
+letter-spacing: 0.3px;
 }
 .lesson-progress {
 height: 5px;
@@ -390,13 +297,13 @@ display: flex;
 align-items: center;
 gap: 8px;
 margin: -3px 0 6px 64px;
-color: #e3effc;
+color: var(--muted);
 font-size: 0.72rem;
 font-weight: 600;
-text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
 }
-.break-row::before { content: ""; height: 1px; width: 18px; background: rgba(255, 255, 255, 0.45); }
+.break-row::before { content: ""; height: 1px; width: 18px; background: var(--border); }
 
+/* Неделя */
 .day-block {
 background: var(--surface);
 border: 1px solid var(--border);
@@ -404,10 +311,18 @@ border-radius: var(--radius-lg);
 padding: 12px;
 margin-bottom: 14px;
 box-shadow: var(--shadow-sm);
-backdrop-filter: blur(10px);
 }
-.day-block.today { border-color: var(--accent-strong); }
-.day-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding: 0 2px; }
+.day-block.today {
+border-color: var(--accent-strong);
+box-shadow: 0 8px 22px rgba(92, 168, 245, 0.15);
+}
+.day-head {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 10px;
+padding: 0 2px;
+}
 .day-name { font-size: 1rem; font-weight: 800; color: var(--accent-strong); }
 .day-block.today .day-name { color: var(--text); }
 .today-tag {
@@ -420,19 +335,25 @@ border-radius: 999px;
 }
 .day-block .lesson-card { margin-bottom: 7px; box-shadow: none; }
 .day-block .lesson-card:last-child { margin-bottom: 0; }
-.weekend-box { text-align: center; padding: 16px; color: var(--muted); font-size: 0.88rem; font-weight: 600; }
+.weekend-box {
+text-align: center;
+padding: 16px;
+color: var(--muted);
+font-size: 0.88rem;
+font-weight: 600;
+}
 .empty-main {
 text-align: center;
 padding: 44px 16px;
-color: var(--text);
+color: var(--muted);
 font-weight: 600;
 background: var(--surface);
 border: 1px solid var(--border);
 border-radius: var(--radius-lg);
 box-shadow: var(--shadow-sm);
-backdrop-filter: blur(10px);
 }
 
+/* Звонки */
 .bell-row {
 background: var(--surface);
 border: 1px solid var(--border);
@@ -443,7 +364,6 @@ display: flex;
 align-items: center;
 gap: 12px;
 box-shadow: var(--shadow-sm);
-backdrop-filter: blur(10px);
 }
 .bell-row.current { background: var(--current-soft); border-color: var(--current-border); }
 .bell-num {
@@ -459,7 +379,6 @@ font-weight: 800;
 font-size: 0.9rem;
 flex-shrink: 0;
 }
-body.dark .bell-num { color: var(--accent); }
 .bell-row.current .bell-num { background: var(--current); color: #fff; }
 .bell-info { flex: 1; }
 .bell-title { font-weight: 700; font-size: 0.95rem; }
@@ -476,45 +395,32 @@ border-radius: 999px;
 
 .footer-note {
 text-align: center;
-color: #e3effc;
+color: var(--muted);
 font-size: 0.78rem;
 margin-top: 22px;
 line-height: 1.5;
-text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+opacity: 0.85;
 }
 </style>
 </head>
 <body>
 
-<!-- СТАРТОВЫЙ ЭКРАН С ФОТО -->
-<div id="welcomeScreen" class="welcome-screen">
-<div class="welcome-top">
-<h1>📅 Расписание</h1>
-<p>нажмите кнопку, чтобы открыть</p>
-</div>
-<div class="welcome-bottom">
-<button class="enter-btn" onclick="enterSite()">Войти</button>
-<div class="welcome-hint">актуально на 20.12.2026</div>
-</div>
-</div>
-
-<!-- ОСНОВНОЕ РАСПИСАНИЕ -->
-<div id="mainApp">
-
 <div class="app-header">
 <div class="brand">
 <div class="brand-icon">📅</div>
-<div><h1>Расписание</h1></div>
+<div>
+<h1>Расписание</h1>
+</div>
 </div>
 <div class="header-actions">
-<button class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+<button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Сменить тему">🌙</button>
 </div>
 </div>
 
 <div class="meta-row">
 <span class="meta-chip">🕒 Актуально: 20.12.2026</span>
 <span class="meta-chip">🔄 Автообновление: 30 сек</span>
-<span class="meta-chip">🌙 в темном режиме не видно цифр</span>
+<span class="meta-chip">🌙в темном режиме не видно цифр</span>
 </div>
 
 <div id="liveCard" class="live-card">
@@ -545,20 +451,18 @@ text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
 
 <div class="footer-note">*изменения расписания и звонков не указаны</div>
 
-</div>
-
 <script>
-// Демо-режим: понедельник 21.12.2026 08:20. Для реального времени замени на null
-const DEMO_DATE = new Date(2026, 11, 21, 8, 20, 0);
-function getNow() { return DEMO_DATE ? new Date(DEMO_DATE) : new Date(); }
+// Демо-режим (сейчас выключен)
+// const DEMO_DATE = new Date(2026, 11, 18, 10, 50, 0);
+const DEMO_DATE = null;
 
-function enterSite() {
-document.getElementById("welcomeScreen").classList.add("hidden");
-document.getElementById("mainApp").style.display = "block";
-window.scrollTo(0, 0);
-refreshAll();
+function getNow() {
+return DEMO_DATE ? new Date(DEMO_DATE) : new Date();
 }
 
+// ═══════════════════════════════════════════════════════
+// РАСПИСАНИЕ — МЕНЯЙ ТОЛЬКО ЗДЕСЬ
+// ═══════════════════════════════════════════════════════
 const SCHEDULE = {
 "пн": [
 [1, "Разговоры о важном", "8:00–8:40"],
@@ -723,9 +627,11 @@ function renderLive() {
 const info = getLiveInfo();
 const card = document.getElementById("liveCard");
 card.className = "live-card" + (info.type === "now" ? " now" : info.type === "done" || info.type === "weekend" ? " done" : "");
+
 document.getElementById("liveLabel").textContent = info.label;
 document.getElementById("liveTitle").textContent = info.title;
 document.getElementById("liveSub").textContent = info.sub || "";
+
 const wrap = document.getElementById("liveProgressWrap");
 const fill = document.getElementById("liveProgressFill");
 if (info.type === "now" && info.percent !== undefined) {
@@ -765,7 +671,11 @@ const progressHtml = isNow && liveData
 return `
 <div class="lesson-card ${isNow ? "current" : ""}">
 <div class="lesson-num">${num}</div>
-<div class="lesson-main">${subjectHtml}${timeHtml}${progressHtml}</div>
+<div class="lesson-main">
+${subjectHtml}
+${timeHtml}
+${progressHtml}
+</div>
 </div>
 `;
 }
@@ -777,6 +687,7 @@ const lesson = lessons[i];
 const r = parseRange(lesson[2]);
 const isNow = live && live.type === "now" && live.lesson === lesson;
 const liveData = isNow ? { left: live.left, percent: live.percent } : null;
+
 html += renderLessonCard(lesson, isNow, liveData);
 
 if (i < lessons.length - 1) {
@@ -823,6 +734,7 @@ container.innerHTML = renderLessonsWithBreaks(lessons, live);
 function showWeek() {
 currentView = "week";
 setActiveTab("btn-week");
+
 document.getElementById("section-title").textContent = "Расписание на неделю";
 document.getElementById("section-date").textContent = "";
 
@@ -832,14 +744,19 @@ if (live.type === "now") live.lesson = getCurrentLessonObj();
 
 const container = document.getElementById("list");
 let html = "";
+
 WEEK_ORDER.forEach(key => {
 const isToday = key === todayKey;
 const lessons = SCHEDULE[key] || [];
-html += `<div class="day-block ${isToday ? "today" : ""}">
+
+html += `<div class="day-block ${isToday ? "today" : ""}">`;
+html += `
 <div class="day-head">
 <span class="day-name">${DAY_NAMES[key]}</span>
 ${isToday ? `<span class="today-tag">СЕГОДНЯ</span>` : ""}
-</div>`;
+</div>
+`;
+
 if (lessons.length === 0) {
 html += `<div class="weekend-box">🎉 Выходной</div>`;
 } else {
@@ -847,22 +764,26 @@ html += renderLessonsWithBreaks(lessons, isToday ? live : null);
 }
 html += `</div>`;
 });
+
 container.innerHTML = html;
 }
 
 function showBells() {
 currentView = "bells";
 setActiveTab("btn-bells");
+
 document.getElementById("section-title").textContent = "Расписание звонков";
 document.getElementById("section-date").textContent = "";
 
 const now = getNow();
 const nowMins = now.getHours() * 60 + now.getMinutes();
+
 const container = document.getElementById("list");
 container.innerHTML = BELLS.map(([num, time, brk]) => {
 const r = parseRange(time);
 const isNow = r && nowMins >= r.start && nowMins < r.end;
 const left = isNow ? Math.ceil(r.end - nowMins) : null;
+
 return `
 <div class="bell-row ${isNow ? "current" : ""}">
 <div class="bell-num">${num}</div>
@@ -871,7 +792,8 @@ return `
 <div class="bell-time">${r ? r.startStr + " – " + r.endStr : time}</div>
 </div>
 ${brk ? `<span class="bell-break">перемена ${brk}</span>` : ""}
-</div>`;
+</div>
+`;
 }).join("");
 }
 
@@ -880,14 +802,16 @@ document.body.classList.toggle("dark");
 const isDark = document.body.classList.contains("dark");
 try { localStorage.setItem("theme", isDark ? "dark" : "light"); } catch (e) {}
 document.getElementById("themeBtn").textContent = isDark ? "☀️" : "🌙";
-document.querySelector('meta[name="theme-color"]').setAttribute("content", isDark ? "#000000" : "#0b1220");
+document.querySelector('meta[name="theme-color"]').setAttribute("content", isDark ? "#000000" : "#f2f6fc");
 }
 
 function loadTheme() {
 try {
-if (localStorage.getItem("theme") === "dark") {
+const saved = localStorage.getItem("theme");
+if (saved === "dark") {
 document.body.classList.add("dark");
 document.getElementById("themeBtn").textContent = "☀️";
+document.querySelector('meta[name="theme-color"]').setAttribute("content", "#000000");
 }
 } catch (e) {}
 }
@@ -901,9 +825,13 @@ else if (currentView === "bells") showBells();
 
 loadTheme();
 refreshAll();
-setInterval(renderLive, 1000);
+
 setInterval(() => {
-if (document.getElementById("mainApp").style.display !== "none") refreshAll();
+renderLive();
+}, 1000);
+
+setInterval(() => {
+refreshAll();
 }, 30000);
 </script>
 </body>
