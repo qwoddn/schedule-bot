@@ -48,7 +48,90 @@ body.dark {
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-/* Затемнение поверх твоего фото */
+/* ─── СТАРТОВЫЙ ЭКРАН ─── */
+.welcome-screen {
+position: fixed;
+inset: 0;
+z-index: 500;
+background: #0b1220 url("bg.jpg") center 18% / cover no-repeat;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+align-items: center;
+padding: 28px 20px 44px;
+transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+.welcome-screen.hidden {
+opacity: 0;
+visibility: hidden;
+pointer-events: none;
+}
+.welcome-screen::before {
+content: "";
+position: absolute;
+inset: 0;
+background: linear-gradient(
+180deg,
+rgba(6, 10, 20, 0.35) 0%,
+rgba(6, 10, 20, 0.12) 35%,
+rgba(6, 10, 20, 0.72) 72%,
+rgba(6, 10, 20, 0.96) 100%
+);
+}
+.welcome-top {
+position: relative;
+z-index: 2;
+text-align: center;
+margin-top: 8px;
+}
+.welcome-top h1 {
+font-size: 1.55rem;
+font-weight: 800;
+color: #fff;
+text-shadow: 0 3px 14px rgba(0, 0, 0, 0.65);
+letter-spacing: -0.3px;
+}
+.welcome-top p {
+margin-top: 4px;
+font-size: 0.85rem;
+color: rgba(255, 255, 255, 0.82);
+font-weight: 500;
+text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+.welcome-bottom {
+position: relative;
+z-index: 2;
+width: 100%;
+max-width: 380px;
+text-align: center;
+}
+.enter-btn {
+width: 100%;
+padding: 16px 24px;
+border: none;
+border-radius: 18px;
+background: var(--accent);
+color: var(--accent-text);
+font-family: inherit;
+font-size: 1.05rem;
+font-weight: 800;
+cursor: pointer;
+box-shadow: 0 10px 28px rgba(92, 168, 245, 0.45), 0 2px 8px rgba(0, 0, 0, 0.35);
+transition: transform 0.15s ease, box-shadow 0.2s ease;
+letter-spacing: 0.2px;
+}
+.enter-btn:active {
+transform: scale(0.97);
+box-shadow: 0 4px 14px rgba(92, 168, 245, 0.35);
+}
+.welcome-hint {
+margin-top: 10px;
+font-size: 0.75rem;
+color: rgba(255, 255, 255, 0.72);
+text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+
+/* ─── ФОН И ОСНОВНОЕ ПРИЛОЖЕНИЕ ─── */
 body::before {
 content: "";
 position: fixed;
@@ -70,6 +153,10 @@ padding: 16px 14px 32px;
 max-width: 580px;
 margin: 0 auto;
 font-variant-numeric: tabular-nums;
+}
+
+#mainApp {
+display: none;
 }
 
 .app-header {
@@ -399,6 +486,21 @@ text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
 </head>
 <body>
 
+<!-- СТАРТОВЫЙ ЭКРАН С ФОТО -->
+<div id="welcomeScreen" class="welcome-screen">
+<div class="welcome-top">
+<h1>📅 Расписание</h1>
+<p>нажмите кнопку, чтобы открыть</p>
+</div>
+<div class="welcome-bottom">
+<button class="enter-btn" onclick="enterSite()">Войти</button>
+<div class="welcome-hint">актуально на 20.12.2026</div>
+</div>
+</div>
+
+<!-- ОСНОВНОЕ РАСПИСАНИЕ -->
+<div id="mainApp">
+
 <div class="app-header">
 <div class="brand">
 <div class="brand-icon">📅</div>
@@ -443,10 +545,19 @@ text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
 
 <div class="footer-note">*изменения расписания и звонков не указаны</div>
 
+</div>
+
 <script>
-// Демо-режим: понедельник 21.12.2026 08:20. Чтобы было реальное время — поставь null
+// Демо-режим: понедельник 21.12.2026 08:20. Для реального времени замени на null
 const DEMO_DATE = new Date(2026, 11, 21, 8, 20, 0);
 function getNow() { return DEMO_DATE ? new Date(DEMO_DATE) : new Date(); }
+
+function enterSite() {
+document.getElementById("welcomeScreen").classList.add("hidden");
+document.getElementById("mainApp").style.display = "block";
+window.scrollTo(0, 0);
+refreshAll();
+}
 
 const SCHEDULE = {
 "пн": [
@@ -791,7 +902,9 @@ else if (currentView === "bells") showBells();
 loadTheme();
 refreshAll();
 setInterval(renderLive, 1000);
-setInterval(refreshAll, 30000);
+setInterval(() => {
+if (document.getElementById("mainApp").style.display !== "none") refreshAll();
+}, 30000);
 </script>
 </body>
 </html>
