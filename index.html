@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f3f6fb">
-<title>Расписание — 62 школа</title>
+<title>Расписание</title>
 <style>
 :root {
 --bg: #f2f6fc;
@@ -66,90 +66,6 @@ transition: background 0.25s, color 0.25s;
 font-variant-numeric: tabular-nums;
 }
 
-/* Экран блокировки */
-.lock-screen {
-position: fixed;
-inset: 0;
-z-index: 300;
-background: var(--bg);
-background-image: var(--bg-grad);
-display: flex;
-align-items: center;
-justify-content: center;
-padding: 20px;
-}
-.lock-card {
-width: 100%;
-max-width: 360px;
-background: var(--surface);
-border: 1px solid var(--border);
-border-radius: 24px;
-padding: 28px 22px;
-text-align: center;
-box-shadow: var(--shadow);
-}
-.lock-icon {
-width: 62px;
-height: 62px;
-border-radius: 20px;
-background: var(--accent);
-color: var(--accent-text);
-display: flex;
-align-items: center;
-justify-content: center;
-font-size: 1.9rem;
-margin: 0 auto 14px;
-box-shadow: 0 8px 20px rgba(92, 168, 245, 0.3);
-}
-.lock-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 4px; }
-.lock-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 18px; font-weight: 500; }
-.lock-input {
-width: 100%;
-padding: 13px 14px;
-border-radius: 14px;
-border: 1px solid var(--border);
-background: var(--surface-2);
-color: var(--text);
-font-size: 1rem;
-font-family: inherit;
-outline: none;
-text-align: center;
-letter-spacing: 1px;
-transition: border-color 0.2s;
-}
-.lock-input:focus { border-color: var(--accent-strong); }
-.lock-btn {
-width: 100%;
-margin-top: 10px;
-padding: 13px;
-border: none;
-border-radius: 14px;
-background: var(--accent);
-color: var(--accent-text);
-font-weight: 800;
-font-size: 0.98rem;
-font-family: inherit;
-cursor: pointer;
-transition: transform 0.12s, box-shadow 0.2s;
-box-shadow: 0 6px 16px rgba(92, 168, 245, 0.3);
-}
-.lock-btn:active { transform: scale(0.97); }
-.lock-error {
-min-height: 18px;
-margin-top: 10px;
-font-size: 0.82rem;
-font-weight: 700;
-color: var(--current);
-}
-@keyframes shake {
-0%, 100% { transform: translateX(0); }
-20% { transform: translateX(-7px); }
-40% { transform: translateX(7px); }
-60% { transform: translateX(-5px); }
-80% { transform: translateX(5px); }
-}
-.shake { animation: shake 0.38s ease; }
-
 /* Шапка */
 .app-header {
 display: flex;
@@ -173,7 +89,6 @@ box-shadow: 0 6px 16px rgba(92, 168, 245, 0.28);
 flex-shrink: 0;
 }
 .brand h1 { font-size: 1.22rem; font-weight: 800; letter-spacing: -0.3px; line-height: 1.15; }
-.brand-sub { font-size: 0.76rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
 .header-actions { display: flex; gap: 8px; }
 .icon-btn {
 width: 42px;
@@ -246,6 +161,7 @@ color: var(--muted);
 .live-card.done .live-label { color: var(--good); }
 .live-title { font-size: 1.08rem; font-weight: 800; line-height: 1.3; }
 .live-sub { font-size: 0.84rem; color: var(--muted); margin-top: 3px; font-weight: 500; }
+.live-sub:empty { display: none; }
 .live-progress {
 height: 6px;
 background: rgba(0, 0, 0, 0.08);
@@ -489,31 +405,14 @@ opacity: 0.85;
 </head>
 <body>
 
-<!-- Экран входа по паролю -->
-<div id="lockScreen" class="lock-screen">
-<div class="lock-card" id="lockCard">
-<div class="lock-icon">🔒</div>
-<div class="lock-title">Расписание закрыто</div>
-<div class="lock-sub">Введите пароль, чтобы открыть</div>
-<input type="password" id="passInput" class="lock-input" placeholder="Пароль" autocomplete="off">
-<button class="lock-btn" onclick="tryUnlock()">Войти</button>
-<div class="lock-error" id="lockError"></div>
-</div>
-</div>
-
-<!-- Основной сайт -->
-<div id="appContent" style="display:none;">
-
 <div class="app-header">
 <div class="brand">
 <div class="brand-icon">📅</div>
 <div>
 <h1>Расписание</h1>
-<div class="brand-sub">62 школа · Рязань</div>
 </div>
 </div>
 <div class="header-actions">
-<button class="icon-btn" onclick="lockApp()" title="Закрыть сайт">🔒</button>
 <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Сменить тему">🌙</button>
 </div>
 </div>
@@ -550,57 +449,9 @@ opacity: 0.85;
 <div id="list"></div>
 
 <div class="footer-note">*изменения расписания и звонков не указаны</div>
-</div>
 
 <script>
-// ВКЛ/ВЫКЛ пароль
-const LOCK_ENABLED = false;
-
-// Пароль "62school" записан задом наперёд
-const PASS_OBF = "loohcs26";
-
-function getRealPassword() {
-return PASS_OBF.split("").reverse().join("");
-}
-
-function tryUnlock() {
-const input = document.getElementById("passInput");
-const errorEl = document.getElementById("lockError");
-const card = document.getElementById("lockCard");
-
-if (input.value === getRealPassword()) {
-try { localStorage.setItem("schedule_unlocked", "1"); } catch (e) {}
-showApp();
-} else {
-errorEl.textContent = "Неверный пароль";
-input.value = "";
-input.focus();
-card.classList.remove("shake");
-void card.offsetWidth;
-card.classList.add("shake");
-}
-}
-
-document.getElementById("passInput").addEventListener("keydown", function (e) {
-if (e.key === "Enter") tryUnlock();
-});
-
-function showApp() {
-document.getElementById("lockScreen").style.display = "none";
-document.getElementById("appContent").style.display = "block";
-refreshAll();
-}
-
-function lockApp() {
-try { localStorage.removeItem("schedule_unlocked"); } catch (e) {}
-document.getElementById("appContent").style.display = "none";
-document.getElementById("lockScreen").style.display = "flex";
-document.getElementById("passInput").value = "";
-document.getElementById("lockError").textContent = "";
-document.getElementById("passInput").focus();
-}
-
-// Демо-режим (выключен)
+// Демо-режим (сейчас выключен)
 // const DEMO_DATE = new Date(2026, 11, 18, 10, 50, 0);
 const DEMO_DATE = null;
 
@@ -656,7 +507,7 @@ const SCHEDULE = {
 [8, "Биология (каб. 17)", "13:45–14:25"],
 [9, "Алгебра (каб. 33)", "14:30–15:10"]
 ],
-"сб": [жопа],
+"сб": [],
 "вс": []
 };
 
@@ -728,7 +579,7 @@ const key = DAY_KEYS[now.getDay()];
 const lessons = SCHEDULE[key] || [];
 
 if (lessons.length === 0) {
-return { type: "weekend", label: "ВЫХОДНОЙ", title: "Сегодня уроков нет 🎉", sub: "Отдыхай и набирайся сил" };
+return { type: "weekend", label: "ВЫХОДНОЙ", title: "Сегодня уроков нет 🎉", sub: "" };
 }
 
 let active = null, next = null, hadFinished = false;
@@ -751,7 +602,7 @@ return {
 type: "now",
 label: "ИДЁТ СЕЙЧАС",
 title: (parsed.split ? active.lesson[1] : parsed.title) + cab,
-sub: `До конца урока осталось ${left} мин · ${formatTimeRange(active.lesson[2])}`,
+sub: "",
 left, percent, lesson: active.lesson
 };
 }
@@ -768,7 +619,7 @@ sub: `${hadFinished ? "Следующий урок" : "Первый урок"} �
 };
 }
 
-return { type: "done", label: "ГОТОВО", title: "Уроки на сегодня закончились 🎉", sub: "Хорошего отдыха!" };
+return { type: "done", label: "ГОТОВО", title: "Уроки на сегодня закончились 🎉", sub: "" };
 }
 
 function renderLive() {
@@ -778,7 +629,7 @@ card.className = "live-card" + (info.type === "now" ? " now" : info.type === "do
 
 document.getElementById("liveLabel").textContent = info.label;
 document.getElementById("liveTitle").textContent = info.title;
-document.getElementById("liveSub").textContent = info.sub;
+document.getElementById("liveSub").textContent = info.sub || "";
 
 const wrap = document.getElementById("liveProgressWrap");
 const fill = document.getElementById("liveProgressFill");
@@ -972,32 +823,14 @@ else if (currentView === "bells") showBells();
 }
 
 loadTheme();
-
-if (LOCK_ENABLED) {
-try {
-if (localStorage.getItem("schedule_unlocked") === "1") {
-showApp();
-} else {
-document.getElementById("passInput").focus();
-}
-} catch (e) {
-document.getElementById("passInput").focus();
-}
-} else {
-document.getElementById("lockScreen").style.display = "none";
-showApp();
-}
+refreshAll();
 
 setInterval(() => {
-if (document.getElementById("appContent").style.display !== "none") {
 renderLive();
-}
 }, 1000);
 
 setInterval(() => {
-if (document.getElementById("appContent").style.display !== "none") {
 refreshAll();
-}
 }, 30000);
 </script>
 </body>
