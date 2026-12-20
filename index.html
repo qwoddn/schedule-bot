@@ -410,11 +410,11 @@ pointer-events: none;
 }
 .maint-card {
 width: 100%;
-max-width: 420px;
+max-width: 400px;
 background: rgba(16, 22, 34, 0.78);
 border: 1px solid rgba(255, 255, 255, 0.16);
 border-radius: 26px;
-padding: 32px 22px 24px;
+padding: 34px 24px 26px;
 text-align: center;
 box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
 backdrop-filter: blur(14px);
@@ -476,72 +476,15 @@ line-height: 1.25;
 margin-bottom: 8px;
 }
 .maint-desc {
-font-size: 0.9rem;
+font-size: 0.92rem;
 color: #b8c7da;
 line-height: 1.5;
-margin-bottom: 18px;
+margin-bottom: 22px;
 font-weight: 500;
-}
-.countdown-box {
-background: rgba(255, 255, 255, 0.06);
-border: 1px solid rgba(255, 255, 255, 0.12);
-border-radius: 18px;
-padding: 14px 12px;
-margin-bottom: 18px;
-}
-.countdown-label {
-font-size: 0.74rem;
-font-weight: 800;
-text-transform: uppercase;
-letter-spacing: 0.5px;
-color: #9bb0c7;
-margin-bottom: 10px;
-}
-.timer-digits {
-display: grid;
-grid-template-columns: repeat(4, 1fr);
-gap: 8px;
-}
-.digit-cell {
-background: rgba(255, 255, 255, 0.08);
-border: 1px solid rgba(255, 255, 255, 0.12);
-border-radius: 12px;
-padding: 10px 4px;
-}
-.digit-val {
-font-size: 1.35rem;
-font-weight: 800;
-color: #a2d2ff;
-line-height: 1.1;
-}
-.digit-cap {
-font-size: 0.65rem;
-font-weight: 700;
-color: #9bb0c7;
-margin-top: 3px;
-text-transform: uppercase;
-}
-.maint-progress {
-height: 6px;
-background: rgba(255, 255, 255, 0.12);
-border-radius: 99px;
-overflow: hidden;
-margin-bottom: 18px;
-}
-.maint-progress-fill {
-height: 100%;
-width: 40%;
-background: #7bbef5;
-border-radius: 99px;
-animation: slide 1.6s ease-in-out infinite;
-}
-@keyframes slide {
-0% { transform: translateX(-100%); }
-100% { transform: translateX(300%); }
 }
 .refresh-btn {
 width: 100%;
-padding: 13px;
+padding: 14px;
 border: none;
 border-radius: 14px;
 background: var(--accent);
@@ -567,33 +510,7 @@ transition: transform 0.12s;
 <div class="maint-badge">Технические работы</div>
 
 <div class="maint-title">Сайт временно недоступен</div>
-<div class="maint-desc">Сейчас ведутся технические работы и обновление расписания.</div>
-
-<div class="countdown-box">
-<div class="countdown-label">Сайт восстановится через</div>
-<div class="timer-digits">
-<div class="digit-cell">
-<div class="digit-val" id="dDays">0</div>
-<div class="digit-cap">дней</div>
-</div>
-<div class="digit-cell">
-<div class="digit-val" id="dHours">00</div>
-<div class="digit-cap">часов</div>
-</div>
-<div class="digit-cell">
-<div class="digit-val" id="dMins">00</div>
-<div class="digit-cap">минут</div>
-</div>
-<div class="digit-cell">
-<div class="digit-val" id="dSecs">00</div>
-<div class="digit-cap">секунд</div>
-</div>
-</div>
-</div>
-
-<div class="maint-progress">
-<div class="maint-progress-fill"></div>
-</div>
+<div class="maint-desc">Сейчас ведутся технические работы и обновление расписания. Зайдите чуть позже.</div>
 
 <button class="refresh-btn" onclick="location.reload()">Проверить снова</button>
 </div>
@@ -656,10 +573,7 @@ transition: transform 0.12s;
 // false — расписание, true — заглушка с фото.
 // Также можно открыть ссылку с ?maint=1 в конце.
 // ═══════════════════════════════════════════════════════
-const MAINTENANCE_MODE = true;
-
-// Дата, до которой идёт обратный отсчёт на заглушке
-const MAINTENANCE_TARGET_DATE = new Date(2026, 11, 20, 20, 0, 0); // 20.12.2026 20:00
+const MAINTENANCE_MODE = false;
 
 // ДЕМО-РЕЖИМ ВЫКЛЮЧЕН (реальное время)
 const DEMO_DATE = null;
@@ -1034,30 +948,8 @@ else if (currentView === "bells") showBells();
 }
 
 // ═══════════════════════════════════════════════════════
-// ЛОГИКА ЗАГЛУШКИ И ЗАПУСК
+// ЗАПУСК
 // ═══════════════════════════════════════════════════════
-function pad2(n) { return n < 10 ? "0" + n : String(n); }
-
-function updateMaintCountdown() {
-const now = new Date();
-let diff = Math.floor((MAINTENANCE_TARGET_DATE - now) / 1000);
-if (diff < 0) diff = 0;
-
-const days = Math.floor(diff / 86400);
-diff %= 86400;
-const hours = Math.floor(diff / 3600);
-diff %= 3600;
-const mins = Math.floor(diff / 60);
-const secs = diff % 60;
-
-const dEl = document.getElementById("dDays");
-if (!dEl) return;
-dEl.textContent = days;
-document.getElementById("dHours").textContent = pad2(hours);
-document.getElementById("dMins").textContent = pad2(mins);
-document.getElementById("dSecs").textContent = pad2(secs);
-}
-
 const params = new URLSearchParams(location.search);
 const showMaintenance = MAINTENANCE_MODE || params.has("maint");
 
@@ -1066,8 +958,6 @@ loadTheme();
 if (showMaintenance) {
 document.getElementById("maintenanceScreen").style.display = "flex";
 document.getElementById("scheduleApp").style.display = "none";
-updateMaintCountdown();
-setInterval(updateMaintCountdown, 1000);
 } else {
 document.getElementById("maintenanceScreen").style.display = "none";
 document.getElementById("scheduleApp").style.display = "block";
