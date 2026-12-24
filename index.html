@@ -576,7 +576,7 @@ transition: transform 0.12s;
 const MAINTENANCE_MODE = false;
 
 // ДЕМО-РЕЖИМ ВЫКЛЮЧЕН (реальное время)
-const DEMO_DATE = null;
+const DEMO_DATE = new Date(2026, 11, 21, 8, 20, 0) ;
 
 function getNow() {
 return DEMO_DATE ? new Date(DEMO_DATE) : new Date();
